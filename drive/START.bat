@@ -10,6 +10,28 @@ if not errorlevel 1 (
   exit /b
 )
 
+rem Double-clicked inside the zip? Windows runs it from a temporary folder and deletes it later.
+set "HERE=%~dp0"
+call set "REST=%%HERE:%TEMP%=%%"
+if /i not "%REST%"=="%HERE%" (
+  echo Ofesi is still inside the zip file.
+  echo.
+  echo 1. Close this window.
+  echo 2. Right-click the Ofesi zip file and choose "Extract All", then click Extract.
+  echo 3. Open the new folder and double-click START OFESI there.
+  echo.
+  pause
+  exit /b 1
+)
+
+rem The engine is not in git: a copy downloaded from GitHub fetches it once. A leftover zip means unpacking was cut off.
+if exist bin\engine.zip call :unpack
+if not exist bin\windows\llama-server.exe call :engine
+if not exist bin\windows\llama-server.exe (
+  pause
+  exit /b 1
+)
+
 for /f %%m in ('powershell -NoProfile -Command "[math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB)"') do set RAM=%%m
 rem Low-memory computers get the small model. A copy sent without models downloads the right one once.
 set MODEL=models\model.gguf
@@ -26,7 +48,7 @@ if %RAM% LSS 12 if "%MODEL%"=="models\model.gguf" (
   echo.
 )
 
-echo Starting Ofesi. This takes about a minute the first time.
+echo Starting Ofesi. This takes about a minute.
 echo Your browser will open by itself. Close this window to stop Ofesi.
 echo.
 
@@ -42,25 +64,73 @@ if errorlevel 1 (
 )
 goto :eof
 
+:engine
+rem Official llama.cpp build named in bin\VERSION.txt, checked against its published checksum.
+set URL=https://github.com/ggml-org/llama.cpp/releases/download/b12262/llama-b12262-bin-win-cpu-x64.zip
+set SHA=7d28975f1acc6c142954c4a0d1dfb9c3a3a13736c41f898890748cc067487d7a
+echo Welcome to Ofesi. Getting your office ready. This happens only once.
+echo.
+echo Step 1 of 2: downloading the Ofesi engine, 25 MB.
+curl.exe -L -# -C - --fail -o bin\engine.zip.part %URL%
+if errorlevel 1 goto :offline
+call :hash bin\engine.zip.part
+if not "%GOT%"=="%SHA%" (
+  del bin\engine.zip.part
+  echo The engine download was damaged. Double-click START OFESI again to download it fresh.
+  goto :eof
+)
+move /y bin\engine.zip.part bin\engine.zip >nul
+:unpack
+echo Unpacking the engine...
+"%SystemRoot%\System32\tar.exe" -xf bin\engine.zip -C bin\windows && del bin\engine.zip
+echo.
+goto :eof
+
 :download
 rem Official model files, pinned to one version; the checksum decides whether the download is whole.
 set URL=https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf
 set SHA=03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8
 set SIZE=5.7
+set NEED=7
 if "%MODEL%"=="models\small.gguf" set URL=https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf
 if "%MODEL%"=="models\small.gguf" set SHA=00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4
 if "%MODEL%"=="models\small.gguf" set SIZE=2.7
-echo First start: downloading the AI model, %SIZE% GB. This happens once and needs internet.
-echo If it stops, start Ofesi again and it carries on from where it stopped.
+if "%MODEL%"=="models\small.gguf" set NEED=4
+set FREE=999
+for /f %%f in ('powershell -NoProfile -Command "[math]::Floor((Get-PSDrive (Get-Location).Drive.Name).Free/1GB)"') do set FREE=%%f
+if not exist %MODEL%.part if %FREE% LSS %NEED% (
+  echo This computer needs %NEED% GB of free space for Ofesi, and has %FREE% GB.
+  echo Delete some old videos or downloads, then double-click START OFESI again.
+  goto :eof
+)
+echo Step 2 of 2: downloading your AI staff, %SIZE% GB. This happens only once.
+echo Wi-Fi is best. On a slow connection this can take an hour or more.
+echo If the power or the internet goes off, just double-click START OFESI again later.
+echo It carries on from where it stopped. Nothing is lost.
 echo.
-curl.exe -L -C - --fail -o %MODEL%.part %URL%
+curl.exe -L -# -C - --fail -o %MODEL%.part %URL%
+if errorlevel 1 goto :offline
 echo.
-echo Checking the download...
-set GOT=
-for /f %%h in ('powershell -NoProfile -Command "(Get-FileHash -Algorithm SHA256 '%MODEL%.part').Hash.ToLower()"') do set GOT=%%h
+echo Checking the download. This takes a minute...
+call :hash %MODEL%.part
 if "%GOT%"=="%SHA%" (
   move /y %MODEL%.part %MODEL% >nul
+  echo All done. Your AI staff are ready.
+  echo.
 ) else (
-  echo The download is not complete yet. Check the internet, then start Ofesi again to continue.
+  del %MODEL%.part
+  echo The download was damaged. Double-click START OFESI again to download it fresh.
 )
+goto :eof
+
+:hash
+set GOT=
+for /f %%h in ('powershell -NoProfile -Command "(Get-FileHash -Algorithm SHA256 '%~1').Hash.ToLower()"') do set GOT=%%h
+goto :eof
+
+:offline
+echo.
+echo The download stopped. This computer may not be connected to the internet.
+echo Connect to Wi-Fi, then double-click START OFESI again.
+echo It carries on from where it stopped. Nothing is lost.
 goto :eof

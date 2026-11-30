@@ -8,6 +8,20 @@ VER=$(cat bin/VERSION.txt)
 if [ "$(uname -m)" = "arm64" ]; then PKG=arm64; else PKG=x64; fi
 ENGINE="$HOME/Library/Caches/Ofesi/engine-$VER-$PKG"
 
+TGZ="bin/mac/llama-macos-$PKG.tar.gz"
+# The engine is not in git: a copy downloaded from GitHub fetches the official build once.
+if [ ! -x "$ENGINE/llama-server" ] && [ ! -f "$TGZ" ]; then
+  if [ "$PKG" = arm64 ]; then SHA=c52efb2ff664010329d00a6b88aa253ecb50096999201a69838ae28211161f0a
+  else SHA=9e9caf083b2fb520ad96631e5f786fce2a344c07d5b81d20fe034aeccf782528; fi
+  echo "Welcome to Ofesi. Getting your office ready. This happens only once."
+  echo "Downloading the Ofesi engine, about 15 MB."
+  mkdir -p bin/mac
+  curl -L -# -C - --fail -o "$TGZ.part" "https://github.com/ggml-org/llama.cpp/releases/download/$VER/llama-$VER-bin-macos-$PKG.tar.gz" &&
+    [ "$(shasum -a 256 "$TGZ.part" | cut -d' ' -f1)" = "$SHA" ] && mv "$TGZ.part" "$TGZ" || {
+    rm -f "$TGZ.part"; echo "The download stopped. Connect to Wi-Fi, then double-click START-Mac.command again."
+    read -r -p "Press Enter to close."; exit 1; }
+fi
+
 # exFAT drives cannot hold the engine's symlinks, so it is unpacked once into this Mac's cache.
 if [ ! -x "$ENGINE/llama-server" ]; then
   echo "Preparing Ofesi for this Mac (first time only)..."
