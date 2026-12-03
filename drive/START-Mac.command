@@ -1,45 +1,73 @@
 #!/bin/bash
-# Ofesi for Mac: double-click to start. Close this window to stop Ofesi.
+# Ofesi for Mac and Linux. Mac: double-click to start. Linux: START-Linux.sh runs this file.
+# Close this window to stop Ofesi.
 cd "$(dirname "$0")" || exit 1
 PORT=8765
+# shortcut: Linux needs curl, which a fresh Ubuntu lacks; fall back to wget if that turns people away.
+command -v curl >/dev/null || { echo "Ofesi needs curl. Install it with:  sudo apt install curl"; exit 1; }
+if [ "$(uname -s)" = Darwin ]; then
+  OS=mac; if [ "$(uname -m)" = arm64 ]; then PKG=macos-arm64; else PKG=macos-x64; fi
+  CACHE="$HOME/Library/Caches/Ofesi"
+  show() { open "$1"; }
+  sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
+else
+  OS=linux; if [ "$(uname -m)" = aarch64 ]; then PKG=ubuntu-arm64; else PKG=ubuntu-x64; fi
+  CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/Ofesi"
+  show() { xdg-open "$1" >/dev/null 2>&1 || echo "Open $1 in your web browser."; }
+  sha() { sha256sum "$1" | cut -d' ' -f1; }
+fi
 # Already running (or still loading)? Open that one instead of starting a second copy.
-curl -s -m 2 "http://127.0.0.1:$PORT/health" >/dev/null && { open "http://127.0.0.1:$PORT/"; exit 0; }
+curl -s -m 2 "http://127.0.0.1:$PORT/health" >/dev/null && { show "http://127.0.0.1:$PORT/"; exit 0; }
 VER=$(cat bin/VERSION.txt)
-if [ "$(uname -m)" = "arm64" ]; then PKG=arm64; else PKG=x64; fi
-ENGINE="$HOME/Library/Caches/Ofesi/engine-$VER-$PKG"
+ENGINE="$CACHE/engine-$VER-${PKG#macos-}"
 
-TGZ="bin/mac/llama-macos-$PKG.tar.gz"
+TGZ="bin/$OS/llama-$PKG.tar.gz"
 # The engine is not in git: a copy downloaded from GitHub fetches the official build once.
 if [ ! -x "$ENGINE/llama-server" ] && [ ! -f "$TGZ" ]; then
-  if [ "$PKG" = arm64 ]; then SHA=c52efb2ff664010329d00a6b88aa253ecb50096999201a69838ae28211161f0a
-  else SHA=9e9caf083b2fb520ad96631e5f786fce2a344c07d5b81d20fe034aeccf782528; fi
+  case $PKG in
+    macos-arm64) SHA=c52efb2ff664010329d00a6b88aa253ecb50096999201a69838ae28211161f0a ;;
+    macos-x64) SHA=9e9caf083b2fb520ad96631e5f786fce2a344c07d5b81d20fe034aeccf782528 ;;
+    ubuntu-arm64) SHA=57f51749ffe9e39291f934a11c10a46aa206d408b835ee9184d0d5298ec23b3c ;;
+    *) SHA=5085f946e912b1e6362c0092e348ad6e2d0b3b85306a798212ecfccc3800c62b ;;
+  esac
   echo "Welcome to Ofesi. Getting your office ready. This happens only once."
-  echo "Downloading the Ofesi engine, about 15 MB."
-  mkdir -p bin/mac
-  curl -L -# -C - --fail -o "$TGZ.part" "https://github.com/ggml-org/llama.cpp/releases/download/$VER/llama-$VER-bin-macos-$PKG.tar.gz" &&
-    [ "$(shasum -a 256 "$TGZ.part" | cut -d' ' -f1)" = "$SHA" ] && mv "$TGZ.part" "$TGZ" || {
-    rm -f "$TGZ.part"; echo "The download stopped. Connect to Wi-Fi, then double-click START-Mac.command again."
+  echo "Downloading the Ofesi engine, about 20 MB."
+  mkdir -p "bin/$OS"
+  curl -L -# -C - --fail -o "$TGZ.part" "https://github.com/ggml-org/llama.cpp/releases/download/$VER/llama-$VER-bin-$PKG.tar.gz" &&
+    [ "$(sha "$TGZ.part")" = "$SHA" ] && mv "$TGZ.part" "$TGZ" || {
+    rm -f "$TGZ.part"; echo "The download stopped. Connect to Wi-Fi, then start Ofesi again."
     read -r -p "Press Enter to close."; exit 1; }
 fi
 
-# exFAT drives cannot hold the engine's symlinks, so it is unpacked once into this Mac's cache.
+# exFAT drives cannot hold the engine's symlinks, so it is unpacked once into this computer's cache.
 if [ ! -x "$ENGINE/llama-server" ]; then
-  echo "Preparing Ofesi for this Mac (first time only)..."
-  mkdir -p "$ENGINE" && tar -xzf "bin/mac/llama-macos-$PKG.tar.gz" -C "$ENGINE" --strip-components 1 || {
-    rm -rf "$ENGINE"; echo "Could not prepare Ofesi on this Mac."; read -r -p "Press Enter to close."; exit 1; }
+  echo "Preparing Ofesi for this computer (first time only)..."
+  mkdir -p "$ENGINE" && tar -xzf "$TGZ" -C "$ENGINE" --strip-components 1 || {
+    rm -rf "$ENGINE"; echo "Could not prepare Ofesi on this computer."; read -r -p "Press Enter to close."; exit 1; }
 fi
-# A downloaded copy carries Apple's quarantine flag, and macOS offers to bin unsigned files that have it.
-# shortcut: ad-hoc signing only; a Developer ID signature plus notarisation removes the warnings for good.
-xattr -dr com.apple.quarantine . "$ENGINE" 2>/dev/null
-codesign --force -s - "$ENGINE"/llama-server "$ENGINE"/*.dylib >/dev/null 2>&1
-
-RAM=$(( $(sysctl -n hw.memsize) / 1073741824 ))
-# Low-memory Macs get the small model. A copy sent without models downloads the right one once.
+if [ $OS = mac ]; then
+  # A downloaded copy carries Apple's quarantine flag, and macOS offers to bin unsigned files that have it.
+  # shortcut: ad-hoc signing only; a Developer ID signature plus notarisation removes the warnings for good.
+  xattr -dr com.apple.quarantine . "$ENGINE" 2>/dev/null
+  codesign --force -s - "$ENGINE"/llama-server "$ENGINE"/*.dylib >/dev/null 2>&1
+  RAM=$(( $(sysctl -n hw.memsize) / 1073741824 ))
+else
+  # A bare Linux can lack the engine's OpenMP library; say so in words instead of a loader error.
+  MISSING=$(ldd "$ENGINE/llama-server" | awk '/not found/{print $1}')
+  [ -z "$MISSING" ] || { echo "This computer is missing:" $MISSING; echo "On Ubuntu or Debian, install it with:  sudo apt install libgomp1"; exit 1; }
+  # Linux reports a little less than what is fitted, so round to the nearest GB.
+  RAM=$(( ($(awk '/MemTotal/{print $2}' /proc/meminfo) + 524288) / 1048576 ))
+fi
+# Low-memory computers get the small model. A copy sent without models downloads the right one once.
 MODEL=models/model.gguf
 [ "$RAM" -lt 12 ] && MODEL=models/small.gguf
 [ -f "$MODEL" ] || { [ -f models/model.gguf ] && MODEL=models/model.gguf; }
+# Advanced: any other .gguf in the models folder makes the engine serve the whole folder, and the app's Advanced page picks one.
+SERVE=(-m "$MODEL")
+ls models/*.gguf 2>/dev/null | grep -qEv '/(model|small)\.gguf$' && SERVE=(--models-dir models --models-max 1)
 
-if [ ! -f "$MODEL" ]; then
+# Someone who brought their own model is not made to download ours.
+if [ ! -f "$MODEL" ] && [ "${SERVE[0]}" = -m ]; then
   # Official model files, pinned to one version; the checksum decides whether the download is whole.
   URL=https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf
   SHA=03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8
@@ -52,9 +80,9 @@ if [ ! -f "$MODEL" ]; then
   echo "First start: downloading the AI model, $SIZE GB. This happens once and needs internet."
   echo "If it stops, start Ofesi again and it carries on from where it stopped."
   echo
-  curl -L -C - --fail -o "$MODEL.part" "$URL"
+  curl -L -# -C - --fail -o "$MODEL.part" "$URL"
   echo; echo "Checking the download..."
-  if [ "$(shasum -a 256 "$MODEL.part" 2>/dev/null | cut -d' ' -f1)" = "$SHA" ]; then
+  if [ "$(sha "$MODEL.part" 2>/dev/null)" = "$SHA" ]; then
     mv "$MODEL.part" "$MODEL"
   else
     echo "The download is not complete yet. Check the internet, then start Ofesi again to continue."
@@ -63,7 +91,7 @@ if [ ! -f "$MODEL" ]; then
 fi
 
 if [ "$RAM" -lt 16 ] && [ "$MODEL" = models/model.gguf ]; then
-  echo "WARNING: this Mac has $RAM GB of memory. Ofesi works best with 16 GB."
+  echo "WARNING: this computer has $RAM GB of memory. Ofesi works best with 16 GB."
   echo "It may be slow. Close other apps first."
   echo
 fi
@@ -74,11 +102,11 @@ echo
 
 # Opens the browser once the engine answers; the engine itself runs in this window.
 ( for _ in $(seq 600); do
-    curl -s "http://127.0.0.1:$PORT/health" | grep -q '"ok"' && { open "http://127.0.0.1:$PORT/"; break; }
+    curl -s "http://127.0.0.1:$PORT/health" | grep -q '"ok"' && { show "http://127.0.0.1:$PORT/?own=$(basename "$MODEL" .gguf)"; break; }
     sleep 1
   done ) &
 
 # --ui-mcp-proxy lets the app fetch internet search results; --cors-origins stops other websites reading Ofesi.
-"$ENGINE/llama-server" -m "$MODEL" --path app --host 127.0.0.1 --port $PORT -c 8192 --jinja --ui-mcp-proxy --cors-origins "http://127.0.0.1:$PORT" || {
+"$ENGINE/llama-server" "${SERVE[@]}" --path app --host 127.0.0.1 --port $PORT -c 8192 --jinja --ui-mcp-proxy --cors-origins "http://127.0.0.1:$PORT" || {
   echo; echo "Ofesi could not start. If it is already open in another window, use that one."
   read -r -p "Press Enter to close."; }

@@ -8,7 +8,8 @@ drive, out = root / "drive", root / "dist" / "Ofesi-test.zip"
 # cmd needs CRLF to find the :download label; bash needs LF.
 bat, mac = drive / "START.bat", drive / "START-Mac.command"
 bat.write_bytes(bat.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
-mac.write_bytes(mac.read_bytes().replace(b"\r\n", b"\n"))
+for sh in (mac, drive / "START-Linux.sh"):
+    sh.write_bytes(sh.read_bytes().replace(b"\r\n", b"\n"))
 
 out.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
@@ -20,6 +21,6 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         info = zipfile.ZipInfo.from_file(path, "Ofesi/" + name)
         info.compress_type = zipfile.ZIP_DEFLATED
         # Windows has no execute bit; without it macOS refuses to run the launcher.
-        info.external_attr = (0o755 if path.suffix == ".command" else 0o644) << 16
+        info.external_attr = (0o755 if path.suffix in (".command", ".sh") else 0o644) << 16
         z.writestr(info, path.read_bytes())
 print(out, round(out.stat().st_size / 1e6, 1), "MB")

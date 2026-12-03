@@ -4,6 +4,7 @@ OFESI - your offline office team
 1. Plug in the drive and open it.
 2. Mac: double-click START-Mac.command
    Windows: double-click START.bat
+   Linux: open a terminal in this folder and run  bash START-Linux.sh
 3. Wait about a minute. Your browser opens Ofesi by itself.
 4. Fill in "My business details" once. Then type any task at the Front desk.
    It goes to the right team member. You can also pick a team member yourself.
@@ -40,11 +41,21 @@ The team
   Mutale   Sales: quotations, invoices, receipts, payment reminders
   Lubasi   Contracts and HR: employment contracts, job adverts, agreements
 
-Every answer has Copy, Print / PDF and Save buttons.
+Every answer has buttons
+  Copy, Print / PDF, Save for Word (opens in Word to edit), Send on WhatsApp
+  (needs internet, and sends only that one answer), and Try again.
+  If an answer stops halfway through a long document, press Carry on.
+  A task that is taking too long, or was a mistake, has a Stop button.
+
+Advanced: your own AI model
+  Ofesi works best as it comes. If you have another model file (.gguf), put it
+  in the models folder, close Ofesi and start it again, then choose it under
+  "Advanced". Other models can be slower and can get Zambian facts wrong.
 
 Good to know
   - Mac: any Mac from 2020 or later (Apple Silicon is fastest). 16 GB memory is best.
   - Windows: Windows 10 or 11, 16 GB memory is best.
+  - Linux: Ubuntu 22.04 or newer, or similar. 16 GB memory is best.
   - Computers with less than 12 GB use the small model (models\small.gguf) when
     the drive has one. It is faster and lighter, and a little less capable.
   - Ofesi can make mistakes. Check figures, and confirm tax rates and fees

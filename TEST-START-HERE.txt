@@ -4,7 +4,7 @@ OFESI TEST COPY - start here
 Thank you for testing Ofesi, an offline office team for small businesses.
 
 What you need
-  - A Mac or a Windows 10/11 computer with 8 GB of memory or more.
+  - A Mac, a Windows 10/11 computer or a Linux computer with 8 GB of memory or more.
   - Internet for the first start only. Ofesi downloads its AI model once:
     about 2.7 GB on computers with less than 12 GB of memory, 5.7 GB on others.
     Use Wi-Fi, not a phone bundle. After that it works with no internet.
@@ -15,6 +15,7 @@ How to start
      permanent, such as Documents.
   2. Mac: double-click START-Mac.command
      Windows: double-click START.bat
+     Linux: open a terminal in the folder and run  bash START-Linux.sh
   3. The first start downloads the model. If it stops, start Ofesi again and
      it carries on from where it stopped.
   4. Your browser opens Ofesi by itself. README.txt explains the rest.

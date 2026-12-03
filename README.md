@@ -55,10 +55,33 @@ Same three steps, but in step 3 double-click **START OFESI on Mac**. The first t
 macOS may offer "Move to Trash": click **Done** instead and follow the Mac steps in
 [TEST-START-HERE.txt](TEST-START-HERE.txt).
 
+## Linux
+
+Download and unzip the same way, then open a terminal in the `ofesi-main` folder and run:
+
+    bash "START OFESI on Linux.sh"
+
+Made for Ubuntu 22.04 or newer and similar systems, on Intel/AMD or ARM 64-bit. If Ofesi
+says something is missing, it shows the one command that installs it
+(`sudo apt install curl libgomp1`). Keep the terminal open while you work.
+
 ## Using Ofesi
 
 Fill in "My business details" once, then type any task at the Front desk and it goes
 to the right team member. More in [drive/README.txt](drive/README.txt).
+
+Every answer has buttons to copy it, print it or save it as a PDF, save it for Word, send
+it on WhatsApp, or have the team member try again. A task that is taking too long has a
+Stop button.
+
+### Advanced: use your own AI model
+
+Ofesi comes with its own model and most people should leave it that way. If you already
+have a model file in GGUF format, put it in the `drive/models` folder, close Ofesi and
+start it again, then choose it under **Advanced** at the bottom left. If that is the only
+model in the folder, Ofesi uses it and skips its own download. Models are loaded one at a
+time; the first answer after a change takes longer. Other models can be slower and can get
+Zambian facts wrong.
 
 Made by Stormbox Creative Studio, Lusaka.
 
@@ -68,15 +91,17 @@ Made by Stormbox Creative Studio, Lusaka.
 
 The launchers fetch everything on first start, so nothing is installed by hand:
 the official llama.cpp build named in `drive/bin/VERSION.txt` (CPU x64 zip on Windows,
-macOS tar.gz on Mac) and the model (Qwen3.5 9B, or 4B under 12 GB of RAM), both pinned
+macOS tar.gz on Mac, Ubuntu tar.gz on Linux) and the model (Qwen3.5 9B, or 4B under 12 GB of RAM), both pinned
 and checked by SHA-256, both resumable. Nothing needs admin rights. Ofesi then runs at
-http://127.0.0.1:8765.
+http://127.0.0.1:8765. With only Ofesi's own models present the engine loads one model
+(`-m`); any other `.gguf` in `drive/models` switches it to serving the folder
+(`--models-dir models --models-max 1`) and the app sends the chosen model with each request.
 
 | Path | What it is |
 |---|---|
-| `START OFESI.bat`, `START OFESI on Mac.command` | Shortcuts to the launchers in `drive/` |
+| `START OFESI.bat`, `START OFESI on Mac.command`, `START OFESI on Linux.sh` | Shortcuts to the launchers in `drive/` |
 | `drive/app/index.html` | The whole app, one file |
-| `drive/START.bat`, `drive/START-Mac.command` | Launchers (keep CRLF on the .bat) |
+| `drive/START.bat`, `drive/START-Mac.command` | Launchers (keep CRLF on the .bat). The Mac one also runs Linux, through `drive/START-Linux.sh` |
 | `drive/models/` | Model download target and model licence |
 | `tools/make_test_zip.py` | Builds `dist/Ofesi-test.zip` (drive folder with engine, no model) |
 | `tools/pad_rope_sections.py` | Makes an Ollama Qwen3.5 GGUF load in upstream llama.cpp |

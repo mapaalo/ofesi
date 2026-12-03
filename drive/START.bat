@@ -37,11 +37,16 @@ rem Low-memory computers get the small model. A copy sent without models downloa
 set MODEL=models\model.gguf
 if %RAM% LSS 12 set MODEL=models\small.gguf
 if not exist %MODEL% if exist models\model.gguf set MODEL=models\model.gguf
-if not exist %MODEL% call :download
-if not exist %MODEL% (
+rem Advanced: any other .gguf in the models folder makes the engine serve the whole folder, and the app's Advanced page picks one.
+set SERVE=-m %MODEL%
+for %%g in (models\*.gguf) do if /i not "%%~nxg"=="model.gguf" if /i not "%%~nxg"=="small.gguf" set SERVE=--models-dir models --models-max 1
+rem Someone who brought their own model is not made to download ours.
+if not exist %MODEL% if "%SERVE%"=="-m %MODEL%" call :download
+if not exist %MODEL% if "%SERVE%"=="-m %MODEL%" (
   pause
   exit /b 1
 )
+for %%n in (%MODEL%) do set OWN=%%~nn
 if %RAM% LSS 12 if "%MODEL%"=="models\model.gguf" (
   echo WARNING: this computer has %RAM% GB of memory. Ofesi works best with 16 GB.
   echo It may be slow, or fail to start. Close other programs first.
@@ -53,10 +58,10 @@ echo Your browser will open by itself. Close this window to stop Ofesi.
 echo.
 
 rem Opens the browser once the engine answers; the engine itself runs in this window.
-start "" /b powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 600;$i++){try{if((Invoke-RestMethod http://127.0.0.1:%PORT%/health -TimeoutSec 2).status -eq 'ok'){Start-Process http://127.0.0.1:%PORT%/;break}}catch{};Start-Sleep 1}"
+start "" /b powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 600;$i++){try{if((Invoke-RestMethod http://127.0.0.1:%PORT%/health -TimeoutSec 2).status -eq 'ok'){Start-Process 'http://127.0.0.1:%PORT%/?own=%OWN%';break}}catch{};Start-Sleep 1}"
 
 rem --ui-mcp-proxy lets the app fetch internet search results; --cors-origins stops other websites reading Ofesi.
-bin\windows\llama-server.exe -m %MODEL% --path app --host 127.0.0.1 --port %PORT% -c 8192 --jinja --ui-mcp-proxy --cors-origins http://127.0.0.1:%PORT%
+bin\windows\llama-server.exe %SERVE% --path app --host 127.0.0.1 --port %PORT% -c 8192 --jinja --ui-mcp-proxy --cors-origins http://127.0.0.1:%PORT%
 if errorlevel 1 (
   echo.
   echo Ofesi could not start. If it is already open in another window, use that one.

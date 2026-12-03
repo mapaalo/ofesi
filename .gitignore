@@ -6,6 +6,7 @@
 drive/bin/windows/*
 !drive/bin/windows/LICENSE-LLVM-OpenMP
 drive/bin/mac/*.tar.gz
+drive/bin/linux/*.tar.gz
 
 # Build output and old copies
 dist/
