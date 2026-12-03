@@ -74,6 +74,14 @@ Every answer has buttons to copy it, print it or save it as a PDF, save it for W
 it on WhatsApp, or have the team member try again. A task that is taking too long has a
 Stop button.
 
+### Updates
+
+When you start Ofesi with the internet on, it checks whether a newer version is out and
+updates itself. The update is under 1 MB and takes a few seconds. Nothing about you or
+your work is sent. With no internet, Ofesi simply starts as it is. Your chats, your
+business details and the AI model are not touched. To see your version, or to check by
+hand, open **Advanced** at the bottom left.
+
 ### Advanced: use your own AI model
 
 Ofesi comes with its own model and most people should leave it that way. If you already
@@ -97,10 +105,18 @@ http://127.0.0.1:8765. With only Ofesi's own models present the engine loads one
 (`-m`); any other `.gguf` in `drive/models` switches it to serving the folder
 (`--models-dir models --models-max 1`) and the app sends the chosen model with each request.
 
+**Shipping an update.** Copies follow GitHub Releases, not `main`. Put the new version in
+`drive/app/version.txt` (for example `v0.6`), push, then publish a Release whose tag is
+exactly that text. A copy whose `version.txt` differs from the latest Release tag downloads
+that tag's `drive/` folder over itself at its next online start; a tag that does not match
+its own `version.txt` makes every copy update again on every start. The update replaces the
+app and launchers only, not the engine or the model. A git checkout never updates itself.
+
 | Path | What it is |
 |---|---|
 | `START OFESI.bat`, `START OFESI on Mac.command`, `START OFESI on Linux.sh` | Shortcuts to the launchers in `drive/` |
 | `drive/app/index.html` | The whole app, one file |
+| `drive/app/version.txt` | This copy's version; must equal the Release tag |
 | `drive/START.bat`, `drive/START-Mac.command` | Launchers (keep CRLF on the .bat). The Mac one also runs Linux, through `drive/START-Linux.sh` |
 | `drive/models/` | Model download target and model licence |
 | `tools/make_test_zip.py` | Builds `dist/Ofesi-test.zip` (drive folder with engine, no model) |

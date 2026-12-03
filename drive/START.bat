@@ -24,6 +24,16 @@ if /i not "%REST%"=="%HERE%" (
   exit /b 1
 )
 
+rem Updates: with internet on and a newer release out, fetch it (under 1 MB) and start again. A developer's git checkout is left alone.
+rem shortcut: replaces the app and launchers only; a new engine or model version needs its own step here.
+if not defined OFESI_REPO set OFESI_REPO=https://github.com/mapaalo/ofesi
+set HAVE=
+if exist app\version.txt set /p HAVE=<app\version.txt
+rem LATEST always holds something: cmd mangles the substring test below on an undefined variable.
+set LATEST=none
+if not "%~1"=="updated" if not exist ..\.git for /f "delims=" %%u in ('curl.exe -s -m 4 -o NUL -w "%%{redirect_url}" %OFESI_REPO%/releases/latest') do set LATEST=%%u
+if not "%LATEST:/tag/=%"=="%LATEST%" for %%t in ("%LATEST%") do if not "%%~nxt"=="%HAVE%" call :update %%~nxt
+
 rem The engine is not in git: a copy downloaded from GitHub fetches it once. A leftover zip means unpacking was cut off.
 if exist bin\engine.zip call :unpack
 if not exist bin\windows\llama-server.exe call :engine
@@ -68,6 +78,25 @@ if errorlevel 1 (
   pause
 )
 goto :eof
+
+:update
+echo A newer Ofesi is out: %1. Updating, this takes a moment...
+set UP=%TEMP%\ofesi-update
+rmdir /s /q "%UP%" 2>nul
+mkdir "%UP%"
+curl.exe -sL -m 60 --fail -o "%UP%\u.tgz" %OFESI_REPO%/archive/refs/tags/%1.tar.gz
+if not errorlevel 1 "%SystemRoot%\System32\tar.exe" -xzf "%UP%\u.tgz" -C "%UP%" --strip-components 1
+if not exist "%UP%\drive\app\version.txt" (
+  echo Could not update just now. Carrying on with %HAVE%.
+  echo.
+  goto :eof
+)
+rem One block: cmd reads all of it before running it, so replacing this very file mid-run is safe.
+(
+  xcopy /e /y /q "%UP%\drive\*" "%~dp0." >nul
+  start "" "%~f0" updated
+  exit
+)
 
 :engine
 rem Official llama.cpp build named in bin\VERSION.txt, checked against its published checksum.

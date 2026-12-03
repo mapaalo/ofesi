@@ -94,6 +94,8 @@ dialog input,dialog textarea,dialog select{width:100%;height:auto;border:1px sol
   <p style="color:var(--mute);font-size:13px;margin:0">Most people never need this page. Ofesi works best as it comes.</p>
   <label>AI model</label><select id="modelSel"></select>
   <p style="color:var(--mute);font-size:13px;margin:8px 0 0">To use a model of your own, put its .gguf file in the "models" folder inside the Ofesi folder, close Ofesi and start it again. It then shows in this list. Other models can be slower, and can get Zambian facts wrong.</p>
+  <label>Version</label><p id="ver" style="font-size:13px;margin:0 0 8px"></p>
+  <button class="ghost" id="updBtn">Check for updates</button>
   <div class="row"><button class="ghost" onclick="adv.close()">Close</button></div>
 </dialog>
 <dialog id="profile">
@@ -163,7 +165,8 @@ const store = { // shortcut: browser storage on this PC only; move to a file on 
   set(k,v){ try{ localStorage.setItem('ofesi.'+k, JSON.stringify(v)) }catch{} }
 };
 // One task runs at a time; the rest wait in the queue. live = the task being written right now.
-let current = DESK, ready = false, pumping = false, live = null, models = [];
+let current = DESK, ready = false, pumping = false, live = null, models = [], version = '';
+fetch('/version.txt').then(r => r.ok ? r.text() : '').then(t => version = t.trim()).catch(() => {});
 const queue = [];
 
 // The launcher names its premade model in the address (?own=); a model of the user's own is chosen under Advanced.
@@ -373,7 +376,18 @@ $('advBtn').onclick = () => {
   const names = {model:'Ofesi standard', small:'Ofesi light (faster)'}, mine = models.includes(own) ? own : models[0];
   $('modelSel').innerHTML = `<option value="">Ofesi's own (recommended)</option>` + models.filter(m => m !== mine).map(m => `<option value="${esc(m)}">${esc(names[m] || m)}</option>`).join('');
   $('modelSel').value = models.includes(store.get('model', '')) ? store.get('model') : '';
+  $('ver').textContent = 'Ofesi ' + version;
   $('adv').showModal();
+};
+// The launcher does the updating at start-up; this only asks GitHub what the newest release is.
+$('updBtn').onclick = async () => {
+  $('ver').textContent = 'Checking…';
+  try {
+    // The releases feed, newest first: GitHub's API refuses the engine's proxy. An empty feed means no release yet.
+    const r = await fetch('/cors-proxy?url=' + encodeURIComponent('https://github.com/mapaalo/ofesi/releases.atom')); if (!r.ok) throw 0;
+    const tag = new DOMParser().parseFromString(await r.text(), 'text/xml').querySelector('entry link')?.getAttribute('href').split('/').pop() || version;
+    $('ver').textContent = tag === version ? `Ofesi ${version} is the latest version.` : `Ofesi ${tag} is out. Close Ofesi and start it again with the internet on, and it updates itself.`;
+  } catch { $('ver').textContent = 'Could not check. Is the internet on?' }
 };
 $('modelSel').onchange = () => store.set('model', $('modelSel').value);
 $('repList').onclick = e => { const n = e.target.dataset.stop; if (n === undefined) return; const rs = store.get('routines', []); rs.splice(n, 1); store.set('routines', rs); renderReps() };

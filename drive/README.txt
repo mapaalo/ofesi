@@ -10,7 +10,7 @@ OFESI - your offline office team
    It goes to the right team member. You can also pick a team member yourself.
 5. Close the Ofesi window (Terminal on Mac, the black window on Windows) when you are done.
 
-No internet needed. Nothing is installed and nothing leaves the computer.
+No internet needed. Nothing is installed and your work never leaves the computer.
 Your chats and business details are saved in that computer's browser.
 Use "Back up to a file" to save them onto the drive, and "Restore from a file"
 to load them on another computer.
@@ -46,6 +46,12 @@ Every answer has buttons
   (needs internet, and sends only that one answer), and Try again.
   If an answer stops halfway through a long document, press Carry on.
   A task that is taking too long, or was a mistake, has a Stop button.
+
+Updates
+  When you start Ofesi with the internet on, it checks whether a newer version
+  is out and updates itself (under 1 MB, a few seconds). Nothing about you or
+  your work is sent. With no internet, Ofesi simply starts as it is. Your chats,
+  business details and AI model are not touched. Your version is under "Advanced".
 
 Advanced: your own AI model
   Ofesi works best as it comes. If you have another model file (.gguf), put it

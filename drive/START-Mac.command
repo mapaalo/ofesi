@@ -18,6 +18,23 @@ else
 fi
 # Already running (or still loading)? Open that one instead of starting a second copy.
 curl -s -m 2 "http://127.0.0.1:$PORT/health" >/dev/null && { show "http://127.0.0.1:$PORT/"; exit 0; }
+
+# Updates: with internet on and a newer release out, fetch it (under 1 MB) and start again. A developer's git checkout is left alone.
+# shortcut: replaces the app and launchers only; a new engine or model version needs its own step here.
+REPO=${OFESI_REPO:-https://github.com/mapaalo/ofesi}
+HAVE=$(tr -d '\r\n' < app/version.txt 2>/dev/null)
+if [ "$1" != updated ] && [ ! -e ../.git ]; then
+  TAG=$(curl -s -m 4 -o /dev/null -w '%{redirect_url}' "$REPO/releases/latest")
+  case $TAG in */tag/*) TAG=${TAG##*/} ;; *) TAG= ;; esac
+  if [ -n "$TAG" ] && [ "$TAG" != "$HAVE" ]; then
+    echo "A newer Ofesi is out: $TAG. Updating, this takes a moment..."
+    # A fresh shell does the copy and the restart, because bash is still reading this file.
+    UP=$(mktemp -d) && curl -sL -m 60 --fail "$REPO/archive/refs/tags/$TAG.tar.gz" | tar -xz -C "$UP" --strip-components 1 &&
+      [ -f "$UP/drive/app/version.txt" ] &&
+      exec bash -c 'cp -R "$1/drive/." . ; rm -rf "$1"; exec bash ./START-Mac.command updated' _ "$UP"
+    echo "Could not update just now. Carrying on with $HAVE."; echo
+  fi
+fi
 VER=$(cat bin/VERSION.txt)
 ENGINE="$CACHE/engine-$VER-${PKG#macos-}"
 
