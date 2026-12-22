@@ -4,26 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ofesi</title>
+<link rel="icon" href="ofesi.ico">
 <style>
 :root{--bg:#f6f3ee;--panel:#fff;--ink:#1d1a16;--mute:#6b645a;--line:#e4ddd2;--accent:#b5562a;--accent-ink:#fff;--soft:#f3e6dc;--green:#1f6b4a}
 @media (prefers-color-scheme:dark){:root{--bg:#15130f;--panel:#1f1c17;--ink:#f1ece4;--mute:#a59d90;--line:#332e27;--accent:#d9733f;--accent-ink:#15130f;--soft:#2c231c;--green:#4fb385}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;height:100vh;display:flex}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;height:100vh;display:flex}
 button{font:inherit;cursor:pointer}
-aside{width:270px;flex:none;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+aside{width:290px;flex:none;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
 .brand{padding:18px 18px 10px;font-weight:700;font-size:20px;letter-spacing:.3px}
 .brand small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
 .staff{flex:1;overflow:auto;padding:6px 10px}
 .member{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px;color:var(--ink)}
 .member:hover{background:var(--soft)}
 .member.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--accent)}
-.av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#fff}
-.member b{display:block;font-size:14px}.member span{font-size:12px;color:var(--mute)}
+.av{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:21px}
+.member b{display:block;font-size:16px}.member span{font-size:13px;color:var(--mute)}
 .side-foot{padding:10px;border-top:1px solid var(--line)}
 .side-foot button{width:100%;background:none;border:1px solid var(--line);border-radius:8px;padding:7px;color:var(--ink);margin-top:6px;font-size:13px}
 .tag{margin-left:auto;font-style:normal;font-size:11px;border-radius:9px;padding:1px 7px;background:var(--accent);color:var(--accent-ink);white-space:nowrap}
 .tag.q{background:none;color:var(--mute);border:1px solid var(--line)}
-.opts{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12px;color:var(--mute)}
+.opts{flex-basis:100%;font-size:14px;color:var(--mute)}.opts label{margin-right:16px}
 .opts select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
 .src{font-size:12px;color:var(--mute);margin-top:4px}.src a{color:var(--accent)}
 .rep{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0;font-size:13px}.rep span{flex:1}
@@ -41,10 +42,15 @@ header .sp{flex:1}
 .bubble p{margin:.4em 0}.bubble h3,.bubble h4{margin:.7em 0 .3em}
 .bubble table{border-collapse:collapse;margin:.5em 0}.bubble td,.bubble th{border:1px solid var(--line);padding:4px 8px;text-align:left}
 .bubble ul,.bubble ol{margin:.3em 0;padding-left:1.4em}
-.tools{margin-top:5px;display:flex;flex-wrap:wrap;gap:6px}.tools button{font-size:12px;padding:3px 8px}
+.tools{margin-top:5px;display:flex;flex-wrap:wrap;gap:6px}.tools button{font-size:14px;padding:6px 11px}
 .starters{max-width:820px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.starters button{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink)}
+.starters button{display:flex;gap:12px;align-items:center;font-size:17px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink)}
 .starters button:hover{border-color:var(--accent)}
+.starters i{font-style:normal;font-size:28px;line-height:1}
+summary{cursor:pointer;padding:8px 4px;font-size:14px;color:var(--mute)}
+#off{background:var(--accent);color:var(--accent-ink);padding:14px 22px;font-weight:600}
+.mute [data-say],.mic{display:none}.ears .mic{display:inline-block}.mic.on{background:#c0262d;border-color:#c0262d;color:#fff}
+.ask{margin:14px 0}.ask label{font-size:17px;color:var(--ink);margin:0 0 4px}
 .intro{max-width:820px;margin:0 auto 16px;color:var(--mute)}
 form{border-top:1px solid var(--line);padding:14px 22px;display:flex;flex-wrap:wrap;gap:10px;background:var(--panel)}
 textarea{flex:1;resize:none;height:64px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:var(--bg);color:var(--ink)}
@@ -63,7 +69,7 @@ dialog input,dialog textarea,dialog select{width:100%;height:auto;border:1px sol
 <aside>
   <div class="brand">Ofesi<small>Your offline office team</small></div>
   <nav class="staff" id="staff"></nav>
-  <div class="side-foot"><button id="profileBtn">My business details</button><button id="repBtn">Repeating tasks</button><button id="backupBtn">Back up to a file</button><button id="restoreBtn">Restore from a file</button><button id="advBtn">Advanced</button><input type="file" id="restoreFile" accept=".json" hidden></div>
+  <div class="side-foot"><button id="profileBtn">🏪 My business</button><details><summary>⚙️ More</summary><button id="repBtn">Repeating tasks</button><button id="backupBtn">Back up to a file</button><button id="restoreBtn">Restore from a file</button><button id="advBtn">Advanced</button></details><input type="file" id="restoreFile" accept=".json" hidden></div>
 </aside>
 <main>
   <header>
@@ -72,15 +78,17 @@ dialog input,dialog textarea,dialog select{width:100%;height:auto;border:1px sol
     <span id="status">Starting…</span>
     <button class="ghost" id="clearBtn">New chat</button>
   </header>
+  <div id="off" role="alert" hidden>Ofesi is switched off. Double-click the Ofesi picture on your desktop to switch it on again.</div>
   <div id="log"></div>
   <form id="f">
-    <textarea id="q" placeholder="Type a task and hand it over. Press Enter to send, Shift+Enter for a new line."></textarea>
-    <button class="send" id="sendBtn">Hand over</button>
-    <div class="opts">
+    <textarea id="q" placeholder="Say what you need, in your own words"></textarea>
+    <button type="button" class="ghost mic" data-mic="q">🎤 Speak</button>
+    <button class="send" id="sendBtn">Send</button>
+    <details class="opts"><summary>More choices</summary>
       <label><input type="checkbox" id="web"> Check the latest news online for this task</label>
       <label>Repeat <select id="rep"><option value="">once</option><option value="1">every day</option><option value="7">every week</option></select></label>
-      <span>Hand over as many tasks as you like and get on with your day. Finished work waits here.</span>
-    </div>
+      <span>Send as many tasks as you like and get on with your day. Finished work waits here.</span>
+    </details>
   </form>
 </main>
 <dialog id="reps">
@@ -88,6 +96,17 @@ dialog input,dialog textarea,dialog select{width:100%;height:auto;border:1px sol
   <p style="color:var(--mute);font-size:13px;margin:0 0 10px">The team does these by themselves whenever Ofesi is open and the task is due.</p>
   <div id="repList"></div>
   <div class="row"><button class="ghost" onclick="reps.close()">Close</button></div>
+</dialog>
+<dialog id="ask">
+  <h3 id="askTitle" style="margin-top:0"></h3>
+  <button type="button" class="ghost" data-say="ask">🔊 Read this to me</button>
+  <div id="askList"></div>
+  <div class="row"><button class="ghost" onclick="ask.close()">Go back</button><button class="send" id="askGo" style="padding:10px 22px">Make it</button></div>
+</dialog>
+<dialog id="ear">
+  <h3 style="margin-top:0">🎤 Talk instead of typing</h3>
+  <p id="earText"></p>
+  <div class="row"><button class="ghost" onclick="ear.close()">Not now</button><button class="send" id="earGo" style="padding:10px 22px">Download</button></div>
 </dialog>
 <dialog id="adv">
   <h3 style="margin-top:0">Advanced</h3>
@@ -99,15 +118,18 @@ dialog input,dialog textarea,dialog select{width:100%;height:auto;border:1px sol
   <div class="row"><button class="ghost" onclick="adv.close()">Close</button></div>
 </dialog>
 <dialog id="profile">
-  <h3 style="margin-top:0">My business details</h3>
-  <p style="color:var(--mute);font-size:13px;margin:0">Every team member uses these. They stay on this computer.</p>
-  <label>Business name</label><input id="p_name">
-  <label>Owner / contact name</label><input id="p_owner">
-  <label>Town</label><input id="p_town" placeholder="Lusaka">
-  <label>What the business does</label><input id="p_what" placeholder="Hardware shop, catering, transport…">
-  <label>Phone / WhatsApp</label><input id="p_phone">
-  <label>Anything else the team should know</label><textarea id="p_notes" rows="3"></textarea>
-  <div class="row"><button class="ghost" value="cancel" formmethod="dialog" onclick="profile.close()">Cancel</button><button class="send" id="saveProfile" style="padding:8px 18px">Save</button></div>
+  <h3 style="margin-top:0">🏪 My business</h3>
+  <button type="button" class="ghost" data-say="profile">🔊 Read this to me</button>
+  <p style="color:var(--mute);font-size:13px;margin:0">Tell the team about your business once, and they put it on your letters and quotations. It stays on this computer.</p>
+  <label for="p_name">What is your business called?</label><input id="p_name">
+  <label for="p_what">What does it do or sell?</label><input id="p_what" placeholder="Hardware shop, catering, transport…">
+  <label for="p_phone">Phone or WhatsApp number</label><input id="p_phone">
+  <details><summary>Add more</summary>
+  <label for="p_owner">Your name</label><input id="p_owner">
+  <label for="p_town">Town</label><input id="p_town" placeholder="Lusaka">
+  <label for="p_notes">Anything else the team should know</label><textarea id="p_notes" rows="3" placeholder="Mobile money number, bank account, TPIN…"></textarea>
+  </details>
+  <div class="row"><button class="ghost" value="cancel" formmethod="dialog" onclick="profile.close()">Not now</button><button class="send" id="saveProfile" style="padding:8px 18px">Save</button></div>
 </dialog>
 <script>
 // Facts the model gets wrong on its own. Keep to names and roles; rates change every budget.
@@ -126,9 +148,8 @@ const ZAMBIA = `Zambia reference (trust this over your own memory):
 - Common languages: English (official), Bemba, Nyanja, Tonga, Lozi, Kaonde, Lunda, Luvale.
 - Tax rates, thresholds, fees and contribution percentages change often. Never state one as fact unless the user gave it or it is in news headlines from the internet inside the message. If it came from a headline, name the source and its date. Either way say "confirm the current figure with ZRA/NAPSA/PACRA".`;
 
-const DESK = {id:'desk',name:'Front desk',role:'Any task, sent to the right person',color:'#444',
-  brief:'Type any task here and it goes to the right team member',
-  starters:['Make a quotation for 20 bags of cement at K230 each plus K500 delivery','Write 5 Facebook posts for this week','What do I need to register a business name with PACRA?','Draft a simple employment contract for a shop assistant']};
+const DESK = {id:'desk',name:'Front desk',icon:'👋',role:'Ask for anything here',color:'#444',
+  brief:'What do you need today? Press a picture, or say it in your own words below'};
 // shortcut: keyword routing, instant on slow machines; first match wins, Chanda takes the rest. Ask the model instead if it misroutes often.
 const ROUTES = {
   mutale:/quot|invoice|receipt|price list|owes|payment reminder/i,
@@ -138,26 +159,54 @@ const ROUTES = {
   bwalya:/\bposts?\b|facebook|tiktok|instagram|advert|flyer|promo|marketing|whatsapp status|slogan|radio/i};
 const route = t => STAFF.find(s => s.id === (Object.keys(ROUTES).find(k => ROUTES[k].test(t)) || 'chanda'));
 
+// A starter is 'button text | task with [questions]'. Each [question] becomes a box to fill in; no questions means it is sent as it is.
 const STAFF = [
- {id:'chanda',name:'Chanda',role:'Office assistant',color:'#b5562a',
+ {id:'chanda',name:'Chanda',role:'Office assistant',icon:'✉️',color:'#b5562a',
   brief:'You write letters, emails, WhatsApp replies, meeting notes, notices and to-do lists. Polite, clear Zambian business English. Ask one short question if key details are missing, otherwise draft straight away.',
-  starters:['Write a WhatsApp reply to a customer asking if we deliver to Kitwe','Draft a letter to the landlord asking to delay rent by two weeks','Turn these notes into tidy meeting minutes:','Write a notice to staff about the new opening hours']},
- {id:'mwila',name:'Mwila',role:'Bookkeeper',color:'#1f6b4a',
+  starters:[
+   'Reply to a customer | Write a WhatsApp reply to a customer. The customer said: [What did the customer say?] I want to tell them: [What do you want to tell them?]',
+   'Write a letter | Write a letter to: [Who is the letter for?] It must say: [What must the letter say?]',
+   'Write a notice | Write a notice to put up at the business. It must say: [What must people know?]',
+   'Tidy up meeting notes | Turn these notes into tidy meeting minutes: [Type or paste your notes]']},
+ {id:'mwila',name:'Mwila',role:'Bookkeeper',icon:'💰',color:'#1f6b4a',
   brief:'You keep simple books for small Zambian businesses. You turn pasted mobile money messages, receipts and notes into a cash book table (Date | Description | Money in K | Money out K | Balance K), totals, and a plain profit summary. Show your arithmetic and double-check totals. Flag anything that looks like a duplicate or a missing entry.',
-  starters:['Turn these MoMo messages into a cash book:','Work out my profit this month from these sales and costs:','Make a simple monthly budget for a small shop','How do I separate business money from personal money?']},
- {id:'natasha',name:'Natasha',role:'Tax & registration guide',color:'#3a5ba0',
+  starters:[
+   'Make a cash book | Turn this into a cash book: [Paste your mobile money messages, or list the money in and money out]',
+   'Work out my profit | Work out my profit. Money that came in: [What money came in?] Money that went out: [What did you spend money on, and how much?]',
+   'Make a monthly budget | Make a simple monthly budget. Money that comes in each month: [How much money comes in each month?] Things I pay for: [What do you pay for each month, and how much?]',
+   'How do I keep business money and my own money apart?']},
+ {id:'natasha',name:'Natasha',role:'Tax & registration guide',icon:'🏛️',color:'#3a5ba0',
   brief:'You explain registration and compliance for Zambian small businesses step by step: PACRA, ZRA (TPIN, turnover tax, returns), NAPSA, NHIMA, council licences. Give checklists of documents and steps. You are a guide, not a tax agent: always end with what to confirm with the agency, and never invent a rate, fee or deadline.',
-  starters:['What do I need to register a business name with PACRA?','I just hired my first employee. What do I register for?','Make a checklist of my monthly and yearly filings','Explain turnover tax in simple terms']},
- {id:'bwalya',name:'Bwalya',role:'Marketing & social media',color:'#9a3f8a',
+  starters:[
+   'Register my business name | What do I need to register a business name with PACRA?',
+   'I hired my first worker | I just hired my first employee. What do I register for?',
+   'What must I file, and when? | Make a checklist of my monthly and yearly filings',
+   'What is turnover tax? | Explain turnover tax in simple terms']},
+ {id:'bwalya',name:'Bwalya',role:'Marketing & social media',icon:'📣',color:'#9a3f8a',
   brief:'You write Facebook, WhatsApp Status, TikTok and Instagram posts, flyer text, radio adverts and promotions for Zambian audiences. Short, warm, local. Write in English. Only write Bemba, Nyanja or another local language when the user asks for it, and then say it must be checked by a fluent speaker before posting.',
-  starters:['Write 5 Facebook posts for this week','Write a WhatsApp Status advert for a weekend special','Write a 30 second radio advert script','Give me a one-month posting plan']},
- {id:'mutale',name:'Mutale',role:'Sales & invoices',color:'#c08a1e',
-  brief:'You prepare quotations, invoices, receipts, price lists and customer follow-ups in kwacha. Lay documents out as clean tables with item, quantity, unit price, line total, subtotal and total, plus payment details placeholders (bank or mobile money). Double-check every sum. Never add VAT or any other tax line unless the user asks for it or the business details say the business is VAT-registered. Use the business details you have; leave [brackets] for anything missing.',
-  starters:['Make a quotation for 20 bags of cement at K230 each plus K500 delivery','Make an invoice from this order:','Write a polite reminder to a customer who owes K3,400','Write a follow-up message after sending a quote']},
- {id:'lubasi',name:'Lubasi',role:'Contracts & HR',color:'#5b6b2f',
-  brief:'You draft plain-language agreements and HR documents for Zambian small businesses: employment contracts, job descriptions, offer letters, warning letters, tenancy and supply agreements, simple terms and conditions. Follow the Employment Code Act No. 3 of 2019 in spirit and say where a clause needs checking. Always note that a lawyer should review important contracts.',
-  starters:['Draft a simple employment contract for a shop assistant','Write a job advert for a driver','Draft a first written warning for lateness','Draft a simple supply agreement with a farmer']}
+  starters:[
+   'Make Facebook posts | Write 5 Facebook posts about: [What do you want to advertise?]',
+   'Make a WhatsApp Status advert | Write a WhatsApp Status advert for: [What are you selling, and for how much?]',
+   'Make a radio advert | Write a 30 second radio advert for: [What do you want to advertise?]',
+   'Plan my posts for a month | Give me a one-month posting plan for: [What do you want to advertise?]']},
+ {id:'mutale',name:'Mutale',role:'Sales & invoices',icon:'🧾',color:'#c08a1e',
+  brief:'You prepare quotations, invoices, receipts, price lists and customer follow-ups in kwacha. Lay documents out as clean tables with item, quantity, unit price, line total, subtotal and total. Double-check every sum. Never add VAT or any other tax line unless the user asks for it or the business details say the business is VAT-registered. Show how to pay only if the business details say how.',
+  starters:[
+   'Make a quotation | Make a quotation. Customer: [Who is it for?] Items: [What do they want? Say how many, and the price of each one] Delivery or other costs: [Any delivery or other costs?]',
+   'Make an invoice | Make an invoice. Customer: [Who is it for?] Items: [What did they buy? Say how many, and the price of each one] Delivery or other costs: [Any delivery or other costs?]',
+   'Make a receipt | Make a receipt. Paid by: [Who paid you?] Amount: [How much did they pay?] For: [What did they pay for?]',
+   'Remind someone who owes me | Write a polite payment reminder to: [Who owes you money?] Amount: [How much do they owe?] For: [What was it for?]']},
+ {id:'lubasi',name:'Lubasi',role:'Contracts & HR',icon:'🤝',color:'#5b6b2f',
+  brief:'You draft plain-language agreements and HR documents for Zambian small businesses: employment contracts, job descriptions, offer letters, warning letters, tenancy and supply agreements, simple terms and conditions. Follow the Employment Code Act No. 3 of 2019 in spirit and say where a clause needs checking. Where a contract needs something you were not told, such as the address or working hours, write a line: __________. Always note that a lawyer should review important contracts.',
+  starters:[
+   'Make a contract for a worker | Draft a simple employment contract. Worker: [What is the worker\'s name?] Job: [What job will they do?] Pay: [How much will you pay, and how often?] Start date: [When do they start?]',
+   'Write a job advert | Write a job advert for: [What job is it?] The person must: [What must the person be able to do?]',
+   'Write a warning letter | Draft a first written warning. Worker: [What is the worker\'s name?] What happened: [What did they do wrong, and when?]',
+   'Make an agreement | Draft a simple agreement between my business and: [Who is the agreement with?] What we agreed: [What did you agree?]']}
 ];
+
+STAFF.forEach(m => m.starters = m.starters.map(t => ({t, s:m})));
+DESK.starters = ['mutale','chanda','bwalya','mwila','lubasi','natasha'].map(id => STAFF.find(m => m.id === id).starters[0]); // the front desk shows each person's main job
 
 const $ = id => document.getElementById(id);
 const store = { // shortcut: browser storage on this PC only; move to a file on the drive if users switch computers
@@ -202,9 +251,10 @@ function md(src){ // small markdown: headings, lists, tables, bold
 function systemPrompt(current){
   const p = store.get('profile', {});
   const biz = Object.entries({Business:p.name, Owner:p.owner, Town:p.town, 'What we do':p.what, Phone:p.phone, Notes:p.notes})
-    .filter(([,v]) => v).map(([k,v]) => `${k}: ${v}`).join('\n') || 'Not given yet. Use [brackets] for business details.';
+    .filter(([,v]) => v).map(([k,v]) => `${k}: ${v}`).join('\n') || 'Not given yet. Leave them out.';
   return `You are ${current.name}, the ${current.role} on the Ofesi team, working for a small business in Zambia. ${current.brief}
-Do not introduce yourself; start straight on the work. Ofesi is the name of this software, never put it on documents: use the business details below, or [brackets] where they are missing.
+Do not introduce yourself; start straight on the work. Ofesi is the name of this software, never put it on documents: use the business details below, with the phone number on anything a customer will see.
+The user may read little and will send your work as it is, so it must be finished. Never write [brackets], "insert", or any other placeholder. When a detail is missing or "(not given)", leave that whole line out. Only where people must write by hand on paper, such as a signature or NRC number on a contract, put a plain line: __________. Never make up slogans, terms, prices or facts.
 Write in clear, simple English unless asked for another language. Use markdown tables for money. Keep answers practical and ready to copy.
 Today's date: ${new Date().toDateString()}.
 
@@ -220,7 +270,7 @@ function tag(s){
   const n = store.get('unread.'+s.id, 0); return n ? `<em class="tag">${n} new</em>` : '';
 }
 function renderStaff(){
-  $('staff').innerHTML = [DESK, ...STAFF].map(s => `<button class="member ${s===current?'on':''}" data-id="${s.id}"><div class="av" style="background:${s.color}">${s.name[0]}</div><div><b>${s.name}</b><span>${s.role}</span></div>${tag(s)}</button>`).join('');
+  $('staff').innerHTML = [DESK, ...STAFF].map(s => `<button class="member ${s===current?'on':''}" data-id="${s.id}"><div class="av" style="background:${s.color}">${s.icon}</div><div><b>${s.name}</b><span>${s.role}</span></div>${tag(s)}</button>`).join('');
   const n = STAFF.reduce((t,s) => t + store.get('unread.'+s.id, 0), 0);
   document.title = (n ? `(${n}) ` : '') + 'Ofesi';
 }
@@ -230,22 +280,23 @@ function renderLog(){
   $('clearBtn').hidden = current === DESK;
   if (store.get('unread.'+current.id, 0)) { store.set('unread.'+current.id, 0); renderStaff() }
   if (!chat.length) {
-    $('log').innerHTML = `<p class="intro">${current.brief.split('. ')[0]}. Pick a task or type your own.</p><div class="starters">${current.starters.map(t => `<button>${esc(t)}</button>`).join('')}</div>`;
+    $('log').innerHTML = `<p class="intro">${current === DESK ? current.brief : current.name + ' can help you with these. Press one, or say it in your own words below'}. <button class="ghost" data-say="log">🔊 Read this to me</button></p><div class="starters">${current.starters.map((x,n) => `<button data-n="${n}"><i>${x.s.icon}</i>${esc(x.t.split(' | ')[0])}</button>`).join('')}</div>`;
     return;
   }
   $('log').innerHTML = chat.map((m,i) => {
     if (m.role === 'user') return `<div class="msg user"><div class="who">You${m.web?' (with internet)':''}</div><div class="bubble">${esc(m.content).replace(/\n/g,'<br>')}</div></div>`;
     const mine = live && live.s === current.id && live.i === i;
-    const body = m.pending ? (mine ? md(live.text) || 'Working on it…' : 'In the queue. You can leave this and come back.') : md(m.content);
+    const body = m.pending ? (mine ? md(live.text) || BUSY : '⏳ Waiting for its turn. You can do something else and come back.') : md(m.content);
     const src = m.sources ? `<div class="src">Latest news used: ${m.sources.map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.h)}</a>`).join(' · ')}</div>` : m.offline ? '<div class="src">Could not reach the internet, so this was answered offline.</div>' : '';
-    return `<div class="msg assistant" data-i="${i}"><div class="who">${current.name}</div><div class="bubble">${body}</div>${src}<div class="tools">${m.pending ? `<button class="ghost" data-stop="${i}">Stop</button>` : `${m.cut?'<button class="ghost" data-more>Carry on</button>':''}<button class="ghost" data-copy="${i}">Copy</button><button class="ghost" data-print="${i}">Print / PDF</button><button class="ghost" data-save="${i}">Save for Word</button><button class="ghost" data-wa="${i}">Send on WhatsApp</button><button class="ghost" data-redo="${i}">Try again</button>`}</div></div>`;
+    return `<div class="msg assistant" data-i="${i}"><div class="who">${current.name}</div><div class="bubble">${body}</div>${src}<div class="tools">${m.pending ? `<button class="ghost" data-stop="${i}">✋ Stop</button>` : `${m.cut?'<button class="ghost" data-more>▶️ Carry on</button>':''}<button class="ghost" data-say="${i}">🔊 Listen</button><button class="ghost" data-wa="${i}">💬 WhatsApp</button><button class="ghost" data-print="${i}">🖨️ Print</button><button class="ghost" data-save="${i}">📄 Word</button><button class="ghost" data-copy="${i}">📋 Copy</button><button class="ghost" data-redo="${i}">🔄 Try again</button>`}</div></div>`;
   }).join('');
   $('log').scrollTop = $('log').scrollHeight;
 }
+const BUSY = '✍️ Working on it. This can take a minute or two. You will hear a sound when it is ready.';
 function paint(){ // shows the answer as it is written, if that team member is on screen
   if (!live || live.s !== current.id) return;
   const b = document.querySelector(`.msg[data-i="${live.i}"] .bubble`);
-  if (b) { b.innerHTML = md(live.text) || 'Working on it…'; $('log').scrollTop = $('log').scrollHeight }
+  if (b) { b.innerHTML = md(live.text) || BUSY; $('log').scrollTop = $('log').scrollHeight }
 }
 
 async function webSearch(task){ // shortcut: latest news headlines only (Google News feed for Zambia, Bing News as backup) through the engine's proxy; add a search API for full web pages
@@ -277,9 +328,10 @@ function submit(s, text, web){
 async function pump(){
   if (!ready || pumping) return;
   pumping = true;
-  while (queue.length) await run(queue.shift());
+  while (ready && queue.length) await run(queue.shift());
   pumping = false;
 }
+const tidy = t => t.replace(/\[[^\]\n]*\](?!\()/g, '__________'); // a leftover [insert this] becomes a line to write on by hand; links stay
 async function run({s:id, i}){
   const s = STAFF.find(x => x.id === id), key = 'chat.'+id; let chat = store.get(key, []);
   if (!chat[i]?.pending) return; // chat was cleared while this waited
@@ -304,27 +356,27 @@ async function run({s:id, i}){
         if (!line.startsWith('data: ') || line === 'data: [DONE]') continue;
         try { const c = JSON.parse(line.slice(6)).choices[0]; reply += c?.delta?.content || ''; cut ||= c?.finish_reason === 'length' } catch {}
       }
-      live.text = reply; paint();
+      live.text = tidy(reply); paint();
     }
     reply ||= '(No answer. Try again.)';
   } catch (e) {
     if (e.name === 'AbortError') reply = (reply + '\n\n(Stopped.)').trim();
     else if (e.message === 'long') reply = 'That is too much for me to read in one go. Press New chat, paste a shorter piece, and hand it over again.';
-    else reply = 'Sorry, I could not reach the assistant engine. Make sure the Ofesi window (the one that opened when you started Ofesi) is still open, then try again.\n\n(' + e.message + ')';
+    else reply = 'Sorry, I could not reach the assistant engine. Close Ofesi, double-click the Ofesi picture on your desktop, then press Try again.\n\n(' + e.message + ')';
   }
   chat = store.get(key, []); // read again: more tasks may have been handed over meanwhile
   if (chat[i]?.pending) {
-    chat[i] = {role:'assistant', content:reply, sources, offline:ask.web && !sources, cut};
+    chat[i] = {role:'assistant', content:tidy(reply), sources, offline:ask.web && !sources, cut};
     store.set(key, chat);
     if (current.id !== id) store.set('unread.'+id, store.get('unread.'+id, 0) + 1);
   }
-  live = null; renderStaff(); if (current.id === id) renderLog();
+  live = null; ding(); renderStaff(); if (current.id === id) renderLog();
 }
 
 const today = () => new Date().setHours(0,0,0,0);
-function hand(text){ // the one way a task enters: from the box, a starter, or the front desk
+function hand(text, to){ // the one way a task enters: from the box, a starter (which names its person), or the front desk
   if (!text.trim()) return;
-  if (current === DESK) { current = route(text); store.set('current', current.id) }
+  if (current === DESK) { current = to || route(text); store.set('current', current.id) }
   const days = +$('rep').value, web = $('web').checked;
   if (days) { store.set('routines', [...store.get('routines', []), {s:current.id, text:text.trim(), web, days, last:today()}]); $('rep').value = '' }
   submit(current, text, web); renderStaff(); renderLog();
@@ -340,12 +392,12 @@ function tick(){ // repeating tasks that are due get handed over again
 function renderReps(){
   const rs = store.get('routines', []);
   $('repList').innerHTML = rs.map((r,n) => `<div class="rep"><span><b>${esc(STAFF.find(s => s.id === r.s)?.name || '?')}</b>, every ${r.days === 1 ? 'day' : 'week'}${r.web?', with internet':''}<br>${esc(r.text.slice(0,140))}</span><button class="ghost" data-stop="${n}">Stop</button></div>`).join('')
-    || '<p style="color:var(--mute)">None yet. To add one, type a task, set Repeat to every day or every week, then hand it over.</p>';
+    || '<p style="color:var(--mute)">None yet. To add one, type a task, set Repeat to every day or every week, then press Send.</p>';
 }
 
 $('staff').onclick = e => { const b = e.target.closest('.member'); if (!b) return; current = [DESK, ...STAFF].find(s => s.id === b.dataset.id); store.set('current', current.id); renderStaff(); renderLog(); $('q').focus() };
 $('log').onclick = e => {
-  const t = e.target; if (t.closest('.starters button')) { const s = t.closest('button').textContent; if (s.endsWith(':')) { $('q').value = s + '\n'; $('q').focus() } else hand(s); return }
+  const t = e.target; if (t.closest('.starters button')) return start(current.starters[t.closest('button').dataset.n]);
   if ('more' in t.dataset) { submit(current, 'Carry on from exactly where you stopped. Do not repeat what you already wrote.'); renderStaff(); return renderLog() }
   const chat = store.get('chat.'+current.id, []), i = t.dataset.copy ?? t.dataset.print ?? t.dataset.save ?? t.dataset.wa ?? t.dataset.redo ?? t.dataset.stop; if (i === undefined) return;
   if (t.dataset.stop) { // the task being written stops and keeps what it has; one still waiting is taken out of the queue
@@ -358,12 +410,96 @@ $('log').onclick = e => {
   const text = chat[i].content;
   // One page for printing and for Word, which opens web pages saved with a .doc name.
   const page = `<meta charset="utf-8"><title>${esc(current.role)}</title><style>body{font:14px/1.5 "Segoe UI",sans-serif;max-width:720px;margin:40px auto}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 8px}</style>${md(text)}`;
-  if (t.dataset.copy) { navigator.clipboard.writeText(text); t.textContent = 'Copied' }
+  if (t.dataset.copy) { navigator.clipboard.writeText(text); t.textContent = '✅ Copied' }
   if (t.dataset.save) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([page], {type:'application/msword'})); a.download = `${current.name}-${new Date().toISOString().slice(0,10)}.doc`; a.click() }
   if (t.dataset.print) { const w = window.open(''); w.document.write(page); w.document.close(); w.print() }
   // WhatsApp bolds with single stars and has no headings. Needs internet; only this one answer is sent.
   if (t.dataset.wa) window.open('https://wa.me/?text=' + encodeURIComponent(text.replace(/\*\*(.+?)\*\*/g, '*$1*').replace(/^#+\s*/gm, '')), '_blank', 'noopener');
 };
+let asking;
+function start(x){ // asks a starter's [questions] one box each, then hands the finished task over
+  const [title, task = title] = x.t.split(' | '), questions = task.match(/\[.+?\]/g); if (!questions) return hand(task, x.s);
+  asking = {task, s:x.s}; $('askTitle').textContent = x.s.icon + ' ' + title;
+  $('askList').innerHTML = questions.map((b,n) => `<div class="ask"><label for="a${n}">${esc(b.slice(1,-1))}</label><textarea id="a${n}" rows="2"></textarea><button type="button" class="ghost mic" data-mic="a${n}">🎤 Speak</button></div>`).join('');
+  $('ask').showModal();
+}
+$('askGo').onclick = () => {
+  const boxes = [...$('askList').querySelectorAll('textarea')]; if (!boxes.some(b => b.value.trim())) return boxes[0].focus();
+  let n = 0; const text = asking.task.replace(/\[.+?\]/g, () => (boxes[n++].value.trim() || '(not given)') + '\n');
+  $('ask').close(); hand(text, asking.s);
+};
+
+// ---- Reading aloud, with a voice that is on this computer, so nothing goes online.
+const speaker = () => { const v = speechSynthesis.getVoices().filter(v => v.localService && v.lang.startsWith('en')); return v.find(v => v.default) || v[0] };
+function showSpeaker(){ document.body.classList.toggle('mute', !window.speechSynthesis || !speaker()) }
+showSpeaker(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = showSpeaker;
+const spoken = t => t.replace(/^[ \t]*\|[ \t:|-]+\|[ \t]*$/gm, '').replace(/[*#`_]|^[ \t]*-+[ \t]*$/gm, '').replace(/^[ \t]*\||\|[ \t]*$/gm, '').replace(/(\|[ \t]*)+/g, ', ')
+  .replace(/\bK ?(\d[\d,]*)(\.\d+)?/g, (_,k,d) => k.replace(/,/g,'') + (d && +d ? d : '') + ' kwacha').replace(/\p{Extended_Pictographic}\uFE0F?/gu, '');
+function say(text){
+  if (speechSynthesis.speaking) return speechSynthesis.cancel(); // pressing again stops it
+  for (const line of spoken(text).split('\n')) if (line.trim()) { const u = new SpeechSynthesisUtterance(line); u.voice = speaker(); u.rate = .9; speechSynthesis.speak(u) }
+}
+let audio;
+function ding(){ // two soft notes when work is finished
+  try { audio ||= new AudioContext();
+    [660, 880].forEach((hz,n) => { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + n * .18; o.frequency.value = hz; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .5) });
+  } catch {}
+}
+
+// ---- Speaking instead of typing: a second engine on this computer (port 8766) turns speech into text, offline.
+// Its key is new at every start. Other websites cannot read it, so they cannot use that engine.
+const EAR = 'ggml-org/Qwen3-ASR-0.6B-GGUF:Q8_0';
+async function ears(path, opt = {}){
+  const key = (await (await fetch('/voice.txt', {cache:'no-store'})).text()).trim();
+  const r = await fetch('http://127.0.0.1:8766' + path, {...opt, headers:{...opt.headers, Authorization:'Bearer ' + key}});
+  if (!r.ok) throw new Error(r.status); return r.json();
+}
+const earState = async () => (await ears('/models')).data.find(m => m.id === EAR)?.status.value;
+const EAR_ASK = 'Ofesi must first download its ears. It is 1 GB and happens only once, so use Wi-Fi. After that it works with no internet, and your voice never leaves this computer.';
+async function earWatch(){ // follows the download until the ears are ready
+  $('earGo').hidden = true; $('earText').textContent = '⬇️ Downloading. You can go on working. Leave Ofesi open.';
+  let st; do { await new Promise(r => setTimeout(r, 3000)); st = await earState().catch(() => null) } while (st === 'downloading');
+  $('earGo').hidden = !!st; $('earText').textContent = st ? '✅ Ready. Press 🎤 Speak and talk.' : 'The download stopped. Check the internet, then press Download. It carries on from where it stopped.';
+  if (st) ding(); if (!$('ear').open) $('ear').showModal();
+}
+$('earGo').onclick = () => { ears('/models', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({model:EAR})}).catch(() => {}); earWatch() };
+function wav(f){ // 16 kHz mono sound as a .wav file, the form the engine reads
+  const d = new DataView(new ArrayBuffer(44 + f.length * 2)), w = (o,t) => [...t].forEach((c,i) => d.setUint8(o + i, c.charCodeAt())), n = (o,v) => d.setUint32(o, v, true);
+  w(0,'RIFF'); n(4, 36 + f.length * 2); w(8,'WAVEfmt '); n(16,16); n(20,0x10001); n(24,16000); n(28,32000); n(32,0x100002); w(36,'data'); n(40, f.length * 2);
+  f.forEach((v,i) => d.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true)); return new Blob([d], {type:'audio/wav'});
+}
+let rec;
+async function speak(btn){
+  if (rec) return rec.stop();
+  const box = $(btn.dataset.mic), done = t => { btn.textContent = t; btn.classList.remove('on'); btn.disabled = false; rec = null };
+  try {
+    const st = await earState();
+    if (!st || st === 'downloading') { if (!st) { $('earGo').hidden = false; $('earText').textContent = EAR_ASK } return $('ear').showModal() }
+    const mic = await navigator.mediaDevices.getUserMedia({audio:true}), parts = [];
+    window.speechSynthesis?.cancel();
+    rec = new MediaRecorder(mic); rec.ondataavailable = e => parts.push(e.data);
+    btn.textContent = '⏹️ I am finished'; btn.classList.add('on');
+    const limit = setTimeout(() => rec?.stop(), 120000); // shortcut: two minutes a go, fits the speech engine's memory
+    rec.onstop = async () => {
+      clearTimeout(limit); mic.getTracks().forEach(t => t.stop()); btn.textContent = '👂 Writing it down…'; btn.disabled = true;
+      try {
+        const ctx = new AudioContext({sampleRate:16000}), snd = await ctx.decodeAudioData(await new Blob(parts).arrayBuffer()); ctx.close();
+        const form = new FormData(); form.append('model', EAR); form.append('file', wav(snd.getChannelData(0)), 'talk.wav');
+        const text = (await ears('/v1/audio/transcriptions', {method:'POST', body:form})).text.trim();
+        if (text) box.value = (box.value.trim() + ' ' + text).trim(); box.focus(); done(text ? '🎤 Speak' : '🎤 I heard nothing. Speak again');
+      } catch { done('🎤 That did not work. Speak again') }
+    };
+    rec.start();
+  } catch (e) { done(e.name === 'NotAllowedError' ? '🎤 Press Allow, then speak' : '🎤 No microphone found') }
+}
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-mic]'), l = e.target.closest('[data-say]');
+  if (m) speak(m);
+  if (l) { const k = l.dataset.say;
+    say(k === 'ask' || k === 'profile' ? $(k).querySelector('h3').textContent + '\n' + [...$(k).querySelectorAll('label')].filter(x => x.checkVisibility()).map(x => x.textContent).join('\n')
+      : k === 'log' ? $('log').querySelector('.intro').firstChild.textContent + '\n' + [...$('log').querySelectorAll('.starters button')].map(x => x.textContent).join('\n')
+      : store.get('chat.'+current.id, [])[k].content) }
+});
 $('f').onsubmit = e => { e.preventDefault(); const t = $('q').value; $('q').value = ''; hand(t) };
 $('q').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('f').requestSubmit() } };
 $('clearBtn').onclick = () => { if (confirm(`Start a new chat with ${current.name}? The current one will be cleared.`)) { store.set('chat.'+current.id, []); renderLog() } };
@@ -407,9 +543,17 @@ $('restoreFile').onchange = async e => {
   } catch { alert('That file is not an Ofesi backup.') }
 };
 
-(async function health(){
-  try { const h = await (await fetch('/health')).json(); if (h.status === 'ok') { try { models = (await (await fetch('/v1/models')).json()).data.map(m => m.id) } catch {} $('status').textContent = '● Ready'; $('status').className = 'ok'; ready = true; pump(); return } } catch {}
-  $('status').textContent = 'Loading the assistant…'; setTimeout(health, 2000);
+(async function health(){ // keeps watching, so closing the Ofesi window is explained on the page
+  let st = ''; try { st = (await (await fetch('/health')).json()).status || 'loading' } catch {}
+  $('off').hidden = !!st;
+  $('status').textContent = st === 'ok' ? '● Ready' : st ? 'Getting ready. Please wait…' : 'Switched off'; $('status').className = st === 'ok' ? 'ok' : '';
+  if (st === 'ok' && !ready) {
+    try { models = (await (await fetch('/v1/models')).json()).data.map(m => m.id) } catch {}
+    ears('/models').then(() => document.body.classList.add('ears')).catch(() => {});
+    ready = true; pump();
+  }
+  if (st !== 'ok') ready = false;
+  setTimeout(health, st === 'ok' ? 10000 : 2000);
 })();
 current = [DESK, ...STAFF].find(s => s.id === store.get('current')) || DESK;
 // Tasks that were still waiting when Ofesi was closed go back in the queue.

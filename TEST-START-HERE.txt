@@ -12,12 +12,12 @@ What you need
 
 How to start
   1. Unzip the file and open the Ofesi folder. Keep the folder somewhere
-     permanent, such as Documents.
+     permanent. On Windows, Ofesi puts a picture on your desktop for next time.
   2. Mac: double-click START-Mac.command
      Windows: double-click START.bat
      Linux: open a terminal in the folder and run  bash START-Linux.sh
-  3. The first start downloads the model. If it stops, start Ofesi again and
-     it carries on from where it stopped.
+  3. The first start downloads the model. If the internet drops, it carries on
+     by itself. If it stops, start Ofesi again. Nothing is lost.
   4. Your browser opens Ofesi by itself. README.txt explains the rest.
 
 Your computer will warn you the first time

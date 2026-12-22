@@ -1,4 +1,6 @@
-"""Builds dist/Ofesi-test.zip: the drive folder without the model files, plus the tester's note.
+"""Builds dist/Ofesi-Windows.zip, the download on the front page: only START OFESI.bat, which fetches the rest.
+Attach it to every GitHub Release under that exact name. Also builds dist/Ofesi-test.zip: the drive folder without the
+model files, plus the tester's note.
 The launchers download the right model on first start. Run: python tools/make_test_zip.py"""
 import pathlib, zipfile
 
@@ -12,11 +14,13 @@ for sh in (mac, drive / "START-Linux.sh"):
     sh.write_bytes(sh.read_bytes().replace(b"\r\n", b"\n"))
 
 out.parent.mkdir(exist_ok=True)
+with zipfile.ZipFile(out.with_name("Ofesi-Windows.zip"), "w", zipfile.ZIP_DEFLATED) as z:
+    z.writestr("START OFESI.bat", (root / "START OFESI.bat").read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     files = [(p, p.relative_to(drive).as_posix()) for p in sorted(drive.rglob("*")) if p.is_file()]
     files.append((root / "TEST-START-HERE.txt", "TEST-START-HERE.txt"))
     for path, name in files:
-        if path.suffix in (".gguf", ".part"):
+        if path.suffix in (".gguf", ".part") or name.startswith("voice/") or name in ("app/voice.txt", "icon-made.txt"):
             continue
         info = zipfile.ZipInfo.from_file(path, "Ofesi/" + name)
         info.compress_type = zipfile.ZIP_DEFLATED

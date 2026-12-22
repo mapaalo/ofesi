@@ -16,6 +16,13 @@ else
   show() { xdg-open "$1" >/dev/null 2>&1 || echo "Open $1 in your web browser."; }
   sha() { sha256sum "$1" | cut -d' ' -f1; }
 fi
+# Downloads $2 into file $1, and carries on by itself when the internet drops.
+fetch() {
+  for _ in $(seq 60); do
+    curl -L -# -C - --fail -o "$1" "$2" && return 0
+    echo "The internet stopped. Ofesi tries again by itself. Please leave this window open."; sleep 10
+  done; return 1
+}
 # Already running (or still loading)? Open that one instead of starting a second copy.
 curl -s -m 2 "http://127.0.0.1:$PORT/health" >/dev/null && { show "http://127.0.0.1:$PORT/"; exit 0; }
 
@@ -50,7 +57,7 @@ if [ ! -x "$ENGINE/llama-server" ] && [ ! -f "$TGZ" ]; then
   echo "Welcome to Ofesi. Getting your office ready. This happens only once."
   echo "Downloading the Ofesi engine, about 20 MB."
   mkdir -p "bin/$OS"
-  curl -L -# -C - --fail -o "$TGZ.part" "https://github.com/ggml-org/llama.cpp/releases/download/$VER/llama-$VER-bin-$PKG.tar.gz" &&
+  fetch "$TGZ.part" "https://github.com/ggml-org/llama.cpp/releases/download/$VER/llama-$VER-bin-$PKG.tar.gz" &&
     [ "$(sha "$TGZ.part")" = "$SHA" ] && mv "$TGZ.part" "$TGZ" || {
     rm -f "$TGZ.part"; echo "The download stopped. Connect to Wi-Fi, then start Ofesi again."
     read -r -p "Press Enter to close."; exit 1; }
@@ -94,10 +101,11 @@ if [ ! -f "$MODEL" ] && [ "${SERVE[0]}" = -m ]; then
     SHA=00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4
     SIZE=2.7
   fi
-  echo "First start: downloading the AI model, $SIZE GB. This happens once and needs internet."
-  echo "If it stops, start Ofesi again and it carries on from where it stopped."
+  echo "Now a big download, $SIZE GB. This happens only once. Use Wi-Fi."
+  echo "It can take an hour or more. Go and do something else, and leave the computer on."
+  echo "If the power goes off, just start Ofesi again later. Nothing is lost."
   echo
-  curl -L -# -C - --fail -o "$MODEL.part" "$URL"
+  fetch "$MODEL.part" "$URL"
   echo; echo "Checking the download..."
   if [ "$(sha "$MODEL.part" 2>/dev/null)" = "$SHA" ]; then
     mv "$MODEL.part" "$MODEL"
@@ -107,23 +115,39 @@ if [ ! -f "$MODEL" ] && [ "${SERVE[0]}" = -m ]; then
   fi
 fi
 
-if [ "$RAM" -lt 16 ] && [ "$MODEL" = models/model.gguf ]; then
-  echo "WARNING: this computer has $RAM GB of memory. Ofesi works best with 16 GB."
-  echo "It may be slow. Close other apps first."
+if [ "$RAM" -lt 12 ] && [ "$MODEL" = models/model.gguf ]; then
+  echo "This computer is a little small for Ofesi, so it may be slow."
+  echo "Close your other programs to help it."
   echo
 fi
 
-echo "Starting Ofesi. Your browser will open by itself."
-echo "Keep this window open while you work. Close it to stop Ofesi."
+# Speech to text: an empty second engine. The app downloads its model into the voice folder when someone first asks to speak.
+# It can fetch models, so it only answers to a key made fresh at each start, which other websites cannot read.
+EAR_KEY=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+echo "$EAR_KEY" > app/voice.txt
+LLAMA_CACHE="$PWD/voice" "$ENGINE/llama-server" --host 127.0.0.1 --port 8766 --api-key "$EAR_KEY" --models-max 1 -c 4096 --sleep-idle-seconds 120 --cors-origins "http://127.0.0.1:$PORT" >/dev/null 2>&1 &
+EARS=$!
+trap 'kill $EARS 2>/dev/null' EXIT
+trap 'exit' HUP INT TERM
+
+echo
+echo "  OFESI IS ON"
+echo
+echo "  Ofesi opens in your internet browser by itself."
+echo "  Leave this window open while you work."
+echo
+echo "  To switch Ofesi off, close this window."
 echo
 
-# Opens the browser once the engine answers; the engine itself runs in this window.
+# Opens the browser as soon as the page is there; the page itself says when the model has loaded.
 ( for _ in $(seq 600); do
-    curl -s "http://127.0.0.1:$PORT/health" | grep -q '"ok"' && { show "http://127.0.0.1:$PORT/?own=$(basename "$MODEL" .gguf)"; break; }
+    curl -s -m 2 -o /dev/null "http://127.0.0.1:$PORT/health" && { show "http://127.0.0.1:$PORT/?own=$(basename "$MODEL" .gguf)"; break; }
     sleep 1
   done ) &
 
 # --ui-mcp-proxy lets the app fetch internet search results; --cors-origins stops other websites reading Ofesi.
-"$ENGINE/llama-server" "${SERVE[@]}" --path app --host 127.0.0.1 --port $PORT -c 8192 --jinja --ui-mcp-proxy --cors-origins "http://127.0.0.1:$PORT" || {
-  echo; echo "Ofesi could not start. If it is already open in another window, use that one."
+"$ENGINE/llama-server" "${SERVE[@]}" --path app --host 127.0.0.1 --port $PORT -c 8192 --jinja --ui-mcp-proxy --cors-origins "http://127.0.0.1:$PORT" > "$CACHE/ofesi.log" 2>&1 || {
+  echo; echo "  Ofesi could not start. Restart the computer, then start Ofesi again."
+  echo "  If it still does not start, send a photo of this window to the person who gave you Ofesi."; echo
+  tail -5 "$CACHE/ofesi.log"
   read -r -p "Press Enter to close."; }

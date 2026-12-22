@@ -1,5 +1,6 @@
 @echo off
 title Ofesi - keep this window open while you work
+color F0
 cd /d "%~dp0"
 set PORT=8765
 
@@ -10,15 +11,10 @@ if not errorlevel 1 (
   exit /b
 )
 
-rem Double-clicked inside the zip? Windows runs it from a temporary folder and deletes it later.
-set "HERE=%~dp0"
-call set "REST=%%HERE:%TEMP%=%%"
-if /i not "%REST%"=="%HERE%" (
-  echo Ofesi is still inside the zip file.
+rem Double-clicked inside the zip? Windows unpacks only this one file. START OFESI handles that case.
+if not exist app\index.html (
   echo.
-  echo 1. Close this window.
-  echo 2. Right-click the Ofesi zip file and choose "Extract All", then click Extract.
-  echo 3. Open the new folder and double-click START OFESI there.
+  echo   Please go back one folder and double-click START OFESI instead.
   echo.
   pause
   exit /b 1
@@ -58,25 +54,59 @@ if not exist %MODEL% if "%SERVE%"=="-m %MODEL%" (
 )
 for %%n in (%MODEL%) do set OWN=%%~nn
 if %RAM% LSS 12 if "%MODEL%"=="models\model.gguf" (
-  echo WARNING: this computer has %RAM% GB of memory. Ofesi works best with 16 GB.
-  echo It may be slow, or fail to start. Close other programs first.
+  echo   This computer is a little small for Ofesi, so it may be slow.
+  echo   Close your other programs to help it.
   echo.
 )
 
-echo Starting Ofesi. This takes about a minute.
-echo Your browser will open by itself. Close this window to stop Ofesi.
+call :icon
+
+rem Speech to text: an empty second engine. The app downloads its model into the voice folder when someone first asks to speak.
+rem It can fetch models, so it only answers to a key made fresh at each start, which other websites cannot read.
+set EAR_KEY=
+for /f %%k in ('powershell -NoProfile -Command "[guid]::NewGuid().ToString()"') do set EAR_KEY=%%k
+if defined EAR_KEY (
+  >app\voice.txt echo %EAR_KEY%
+  set "LLAMA_CACHE=%~dp0voice"
+  start "" /b bin\windows\llama-server.exe --host 127.0.0.1 --port 8766 --api-key %EAR_KEY% --models-max 1 -c 4096 --sleep-idle-seconds 120 --cors-origins http://127.0.0.1:%PORT% >nul 2>&1
+)
+
+cls
+echo.
+echo   OFESI IS ON
+echo.
+echo   Ofesi opens in your internet browser by itself.
+echo   Leave this window open while you work.
+echo.
+echo   To switch Ofesi off, close this window.
 echo.
 
-rem Opens the browser once the engine answers; the engine itself runs in this window.
-start "" /b powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 600;$i++){try{if((Invoke-RestMethod http://127.0.0.1:%PORT%/health -TimeoutSec 2).status -eq 'ok'){Start-Process 'http://127.0.0.1:%PORT%/?own=%OWN%';break}}catch{};Start-Sleep 1}"
+rem Opens the browser as soon as the page is there; the page itself says when the model has loaded.
+start "" /b powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 600;$i++){curl.exe -s -m 2 -o NUL http://127.0.0.1:%PORT%/health;if($LASTEXITCODE -eq 0){Start-Process 'http://127.0.0.1:%PORT%/?own=%OWN%';break};Start-Sleep 1}"
 
 rem --ui-mcp-proxy lets the app fetch internet search results; --cors-origins stops other websites reading Ofesi.
-bin\windows\llama-server.exe %SERVE% --path app --host 127.0.0.1 --port %PORT% -c 8192 --jinja --ui-mcp-proxy --cors-origins http://127.0.0.1:%PORT%
-if errorlevel 1 (
+bin\windows\llama-server.exe %SERVE% --path app --host 127.0.0.1 --port %PORT% -c 8192 --jinja --ui-mcp-proxy --cors-origins http://127.0.0.1:%PORT% >"%TEMP%\ofesi.log" 2>&1
+rem A crash gives a negative code, which "if errorlevel 1" misses.
+if not "%ERRORLEVEL%"=="0" (
   echo.
-  echo Ofesi could not start. If it is already open in another window, use that one.
+  echo   OFESI COULD NOT START
+  echo.
+  echo   Restart the computer, then double-click Ofesi again.
+  echo   If it still does not start, take a photo of this window and send it to the person who gave you Ofesi.
+  echo.
+  powershell -NoProfile -Command "Get-Content '%TEMP%\ofesi.log' -Tail 5"
+  echo.
   pause
 )
+rem Stops only the speech engine this window started, found by its key.
+if defined EAR_KEY powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"name='llama-server.exe'\" | Where-Object CommandLine -match '%EAR_KEY%' | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }" >nul 2>&1
+goto :eof
+
+:icon
+rem An Ofesi picture on the desktop. Made once, so a deleted one stays deleted; kept pointing here if the folder moves.
+rem Left out on USB drives and in a developer's git checkout.
+if exist ..\.git goto :eof
+powershell -NoProfile -Command "$l=[Environment]::GetFolderPath('Desktop')+'\Ofesi.lnk'; if((New-Object IO.DriveInfo '%~d0').DriveType -eq 'Fixed' -and ((Test-Path $l) -or -not (Test-Path icon-made.txt))){$s=(New-Object -ComObject WScript.Shell).CreateShortcut($l);$s.TargetPath='%~f0';$s.WorkingDirectory='%~dp0';$s.IconLocation='%~dp0app\ofesi.ico';$s.Save();'made'>icon-made.txt}" >nul 2>&1
 goto :eof
 
 :update
@@ -102,20 +132,20 @@ rem One block: cmd reads all of it before running it, so replacing this very fil
 rem Official llama.cpp build named in bin\VERSION.txt, checked against its published checksum.
 set URL=https://github.com/ggml-org/llama.cpp/releases/download/b12262/llama-b12262-bin-win-cpu-x64.zip
 set SHA=7d28975f1acc6c142954c4a0d1dfb9c3a3a13736c41f898890748cc067487d7a
-echo Welcome to Ofesi. Getting your office ready. This happens only once.
 echo.
-echo Step 1 of 2: downloading the Ofesi engine, 25 MB.
-curl.exe -L -# -C - --fail -o bin\engine.zip.part %URL%
+echo   Getting your office ready. This happens only once.
+echo.
+echo   Part 1 of 2: a small download.
+call :fetch bin\engine.zip.part
 if errorlevel 1 goto :offline
 call :hash bin\engine.zip.part
 if not "%GOT%"=="%SHA%" (
   del bin\engine.zip.part
-  echo The engine download was damaged. Double-click START OFESI again to download it fresh.
+  echo   Something went wrong with the download. Double-click Ofesi again to get it fresh.
   goto :eof
 )
 move /y bin\engine.zip.part bin\engine.zip >nul
 :unpack
-echo Unpacking the engine...
 "%SystemRoot%\System32\tar.exe" -xf bin\engine.zip -C bin\windows && del bin\engine.zip
 echo.
 goto :eof
@@ -133,29 +163,39 @@ if "%MODEL%"=="models\small.gguf" set NEED=4
 set FREE=999
 for /f %%f in ('powershell -NoProfile -Command "[math]::Floor((Get-PSDrive (Get-Location).Drive.Name).Free/1GB)"') do set FREE=%%f
 if not exist %MODEL%.part if %FREE% LSS %NEED% (
-  echo This computer needs %NEED% GB of free space for Ofesi, and has %FREE% GB.
-  echo Delete some old videos or downloads, then double-click START OFESI again.
+  echo   This computer is too full. Ofesi needs %NEED% GB of free space, and there is %FREE% GB.
+  echo   Delete some old videos or downloads, then double-click Ofesi again.
   goto :eof
 )
-echo Step 2 of 2: downloading your AI staff, %SIZE% GB. This happens only once.
-echo Wi-Fi is best. On a slow connection this can take an hour or more.
-echo If the power or the internet goes off, just double-click START OFESI again later.
-echo It carries on from where it stopped. Nothing is lost.
 echo.
-curl.exe -L -# -C - --fail -o %MODEL%.part %URL%
+echo   Part 2 of 2: a big download, %SIZE% GB. Use Wi-Fi.
+echo   It can take an hour or more. Go and do something else, and leave the computer on.
+echo   If the power goes off, just double-click Ofesi again later. Nothing is lost.
+echo.
+call :fetch %MODEL%.part
 if errorlevel 1 goto :offline
 echo.
-echo Checking the download. This takes a minute...
+echo   Checking the download. This takes a minute.
 call :hash %MODEL%.part
 if "%GOT%"=="%SHA%" (
   move /y %MODEL%.part %MODEL% >nul
-  echo All done. Your AI staff are ready.
-  echo.
 ) else (
   del %MODEL%.part
-  echo The download was damaged. Double-click START OFESI again to download it fresh.
+  echo   Something went wrong with the download. Double-click Ofesi again to get it fresh.
 )
 goto :eof
+
+:fetch
+rem Downloads %URL% into the file named, and carries on by itself when the internet drops.
+set TRIES=0
+:again
+curl.exe -L -# -C - --fail -o %1 %URL%
+if not errorlevel 1 exit /b 0
+set /a TRIES+=1
+if %TRIES% GEQ 60 exit /b 1
+echo   The internet stopped. Ofesi tries again by itself. Please leave this window open.
+ping -n 11 127.0.0.1 >nul
+goto :again
 
 :hash
 set GOT=
@@ -164,7 +204,7 @@ goto :eof
 
 :offline
 echo.
-echo The download stopped. This computer may not be connected to the internet.
-echo Connect to Wi-Fi, then double-click START OFESI again.
-echo It carries on from where it stopped. Nothing is lost.
+echo   There is no internet. Connect to Wi-Fi, then double-click Ofesi again.
+echo   It carries on from where it stopped. Nothing is lost.
+echo.
 goto :eof

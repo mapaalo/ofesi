@@ -8,6 +8,11 @@ drive/bin/windows/*
 drive/bin/mac/*.tar.gz
 drive/bin/linux/*.tar.gz
 
+# Made on each computer: speech model, its key, desktop icon marker
+drive/voice/
+drive/app/voice.txt
+drive/icon-made.txt
+
 # Build output and old copies
 dist/
 previous-v0.2/
